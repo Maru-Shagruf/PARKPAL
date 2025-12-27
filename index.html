@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ParkPal - Complete</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <style>
+    :root {
+      --bg: #F5DAA7;
+      --card: #662222;
+      --accent: #842A3B;
+      --formhl: #A3485A;
+      --white: #fff;
+      --shadow: #420d1b44;
+      --label: #222;
+    }
+    body { background: var(--bg); color: var(--card);}
+    .bg-main { background-color: var(--card) !important; }
+    .btn-main { background-color: var(--accent); color: var(--white); border: none; font-weight: 600; }
+    .btn-main:hover, .btn-main:active, .btn-main:focus { background-color: var(--formhl) !important; color: var(--white);}
+    .card { background: var(--card); border-color: var(--accent); color: var(--white); box-shadow: 0 2px 16px var(--shadow);}
+    .card-header, .card-footer { background: var(--formhl); color: var(--white);}
+    .form-control, .form-select {
+      background: var(--formhl); color: var(--white); border-color: var(--accent); caret-color: var(--white); font-weight: 500;}
+    .form-control:focus, .form-select:focus {
+      background: var(--formhl); color: var(--white); border-color: var(--accent); box-shadow: 0 0 0 .15rem var(--accent);}
+    .form-label { color: var(--label);}
+    .list-group-item { background: var(--formhl); color: var(--white); border-color: var(--accent);}
+    .btn-outline-dark { border-color: var(--accent); color: var(--accent);}
+    .btn-outline-dark:hover {background: var(--accent); color: var(--white);}
+    .nav-tabs .nav-link.active { background: var(--accent); color: var(--white);}
+    .nav-tabs .nav-link { color: var(--card);}
+    ::placeholder { color: #e6c9b3 !important; opacity: 1;}
+    input, select, textarea { color-scheme: dark;}
+    .input-group-text { background: var(--formhl); color: var(--white); border-color: var(--accent);}
+  </style>
+</head>
+<body>
+<div class="container py-4">
+  <div id="authSection">
+    <h2 class="mb-3 fw-bold" style="color:var(--accent)">ParkPal Login / Register</h2>
+    <form id="authForm" class="mb-2">
+      <input type="hidden" id="isLogin" value="true">
+      <div class="mb-2"><input required class="form-control" placeholder="Username" id="authUsername" autocomplete="username"></div>
+      <div class="mb-2"><input required type="password" class="form-control" placeholder="Password" id="authPassword" autocomplete="current-password"></div>
+      <div class="mb-2"><label style="color:var(--label)"><input type="checkbox" id="isAdminBox"> Admin?</label></div>
+      <button type="submit" class="btn btn-main w-100" id="authBtn">Login</button>
+    </form>
+    <button class="btn btn-link" id="toggleAuth" style="color:var(--card)">Register instead</button>
+    <div id="authMsg" class="text-danger"></div>
+  </div>
+
+  <div id="mainSection" style="display:none;">
+    <ul class="nav nav-tabs mb-3" id="tabs">
+      <li class="nav-item"><a class="nav-link active" data-tab="spots" href="#">Spots</a></li>
+      <li class="nav-item user-only"><a class="nav-link" data-tab="bookings" href="#">My Bookings</a></li>
+      <li class="nav-item admin-only"><a class="nav-link" data-tab="admin" href="#">Admin Dashboard</a></li>
+      <li class="nav-item float-end"><a class="nav-link text-end" href="#" id="logoutBtn">Log Out</a></li>
+    </ul>
+    <div id="spotsTab">
+      <h4 class="fw-bold" style="color:var(--accent)">Available Parking Spots</h4>
+      <div class="row" id="spotList"></div>
+      <div id="bookingModal" style="display:none;">
+        <div class="card px-4 pt-2 pb-4 shadow">
+          <h5 class="mb-3" style="color:var(--accent)">Book Spot</h5>
+          <form id="modalForm">
+            <div class="mb-2"><input required class="form-control" placeholder="Your Full Name" id="modalName"></div>
+            <div class="mb-2"><input required class="form-control" placeholder="Phone Number" id="modalPhone"></div>
+            <div class="mb-2"><input required class="form-control" placeholder="Car Number" id="modalCar"></div>
+            <div class="mb-2 input-group"><span class="input-group-text">Start</span><input type="time" required class="form-control" id="modalStart"></div>
+            <div class="mb-2 input-group"><span class="input-group-text">End</span><input type="time" required class="form-control" id="modalEnd"></div>
+            <div class="mb-2"><span id="modalPrice" class="fw-bold"></span></div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-dark" id="cancelModal">Cancel</button>
+              <button type="submit" class="btn btn-main">Book</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div id="bookingsTab" style="display:none;">
+      <h4 class="fw-bold" style="color:var(--accent)">My Bookings</h4>
+      <ul class="list-group" id="myBookings"></ul>
+    </div>
+    <div id="adminTab" style="display:none;">
+      <h4 class="fw-bold" style="color:var(--accent)">Admin Dashboard</h4>
+      <div class="mb-3">
+        <form id="spotForm" class="row g-2 align-items-end">
+          <div class="col-md-3"><input required class="form-control" placeholder="Label (e.g. 1st Floor A1)" id="spotLabel"></div>
+          <div class="col-md-4"><input required class="form-control" placeholder="Details (near lift, covered, etc.)" id="spotDetails"></div>
+          <div class="col-md-2"><input required type="number" min="1" class="form-control" placeholder="Rate ₹/hr" id="spotPrice"></div>
+          <div class="col-md-2">
+            <select class="form-select" id="spotAvailable">
+              <option value="true" selected>Available</option>
+              <option value="false">Occupied</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <button class="btn btn-main w-100" type="submit" id="spotAddBtn">Add</button>
+            <input type="hidden" id="spotId">
+          </div>
+        </form>
+      </div>
+      <div class="row" id="adminSpotList"></div>
+      <h5 class="mt-4 fw-bold" style="color:var(--accent)">All Bookings</h5>
+      <ul class="list-group" id="allBookings"></ul>
+    </div>
+  </div>
+</div>
+<script>
+let user;
+try {
+  let stored = localStorage.getItem('parkpal_user');
+  user = stored && stored !== "undefined" ? JSON.parse(stored) : null;
+} catch (e) { user = null; }
+function saveUser() { localStorage.setItem('parkpal_user', JSON.stringify(user)); }
+function nice(val, fallback='—') { return (typeof val === 'undefined' || val === null || val === '') ? fallback : val; }
+
+function showPanel(tab) {
+  document.getElementById('spotsTab').style.display = tab === "spots" ? "block" : "none";
+  document.getElementById('bookingsTab').style.display = tab === "bookings" ? "block" : "none";
+  document.getElementById('adminTab').style.display = tab === "admin" ? "block" : "none";
+  Array.from(document.querySelectorAll('.nav-link')).forEach(n => n.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+}
+function showMain() {
+  document.getElementById('authSection').style.display = 'none';
+  document.getElementById('mainSection').style.display = 'block';
+  document.querySelectorAll('.admin-only').forEach(e => e.style.display = user.isAdmin ? 'block' : 'none');
+  document.querySelectorAll('.user-only').forEach(e => e.style.display = user.isAdmin ? 'none' : 'block');
+  showPanel('spots'); loadSpots();
+  if (!user.isAdmin) loadMyBookings();
+  if (user.isAdmin) loadAdminSpots(), loadAllBookings();
+}
+if (user) showMain();
+
+document.getElementById('toggleAuth').onclick = () => {
+  const isLogin = document.getElementById('isLogin');
+  isLogin.value = isLogin.value === "true" ? "false" : "true";
+  document.getElementById('authBtn').innerText = isLogin.value === "true" ? "Login" : "Register";
+  document.getElementById('toggleAuth').innerText = isLogin.value === "true" ? "Register instead" : "Back to Login";
+  document.getElementById('authMsg').innerText = "";
+};
+
+document.getElementById('authForm').onsubmit = async e => {
+  e.preventDefault();
+  let username = document.getElementById('authUsername').value.trim();
+  let password = document.getElementById('authPassword').value.trim();
+  let isAdmin = document.getElementById('isAdminBox').checked;
+  let isLogin = document.getElementById('isLogin').value === "true";
+  let endpoint = isLogin ? '/api/login' : '/api/register';
+  let res = await fetch('http://localhost:3000' + endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password, isAdmin })
+  });
+  let data = await res.json();
+  if (!res.ok) return document.getElementById('authMsg').innerText = data.error || "Error";
+  user = data.user; saveUser(); showMain();
+};
+
+document.getElementById('logoutBtn').onclick = () => {
+  user = null; saveUser();
+  document.getElementById('mainSection').style.display = 'none';
+  document.getElementById('authSection').style.display = 'block';
+};
+
+document.querySelectorAll('.nav-link[data-tab]').forEach(btn => {
+  btn.onclick = e => { e.preventDefault(); showPanel(btn.getAttribute('data-tab')); }
+});
+
+let bookingSpot = null;
+async function loadSpots() {
+  let res = await fetch('http://localhost:3000/api/spots');
+  let data = await res.json();
+  document.getElementById('spotList').innerHTML = data.map(s => `
+    <div class="col-md-3 mb-3">
+      <div class="card h-100">
+        <div class="card-header">${nice(s.label)}</div>
+        <div class="card-body">
+          <div class="mb-2">${nice(s.details)}</div>
+          <div>₹${nice(s.pricePerHour, 0)} <span style="color:#f5daa7">(per hour)</span></div>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-end">
+          <span class="badge ${s.available ? 'bg-success' : 'bg-secondary'}">
+            ${s.available ? 'Available' : 'Occupied'}
+          </span>
+          ${s.available && !user.isAdmin ? `<button class="btn btn-main btn-sm" onclick="openBookingModal('${s._id}')">Book</button>` : ""}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+window.openBookingModal = async function(spotId) {
+  bookingSpot = null;
+  let res = await fetch('http://localhost:3000/api/spots');
+  let spots = await res.json();
+  let spot = spots.find(s => s._id === spotId);
+  if (!spot) return alert('Spot not found');
+  bookingSpot = spot;
+  document.getElementById('bookingModal').style.display = 'block';
+  document.getElementById('modalForm').reset();
+  document.getElementById('modalPrice').innerText = "";
+};
+
+document.getElementById('cancelModal').onclick = () => {
+  document.getElementById('bookingModal').style.display = 'none';
+  bookingSpot = null;
+};
+
+function parseTime(t) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) return null;
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+}
+function calcBookingAmount() {
+  if (!bookingSpot) return;
+  let s = document.getElementById('modalStart').value;
+  let e = document.getElementById('modalEnd').value;
+  if (!s || !e) { document.getElementById('modalPrice').innerText = ""; return; }
+  let mins1 = parseTime(s), mins2 = parseTime(e);
+  if (mins2 <= mins1) { document.getElementById('modalPrice').innerText = "End time must be after start time!"; return; }
+  let hours = Math.ceil((mins2 - mins1)/60);
+  let total = hours * bookingSpot.pricePerHour;
+  document.getElementById('modalPrice').innerText =
+    `Total: ₹${total} for ${hours} hour${hours > 1 ? "s" : ""} @ ₹${bookingSpot.pricePerHour}/hour.`;
+}
+document.getElementById('modalStart').oninput =
+document.getElementById('modalEnd').oninput = calcBookingAmount;
+
+document.getElementById('modalForm').onsubmit = async function(e){
+  e.preventDefault();
+  if (!bookingSpot) return;
+  let s = document.getElementById('modalStart').value.trim();
+  let e2 = document.getElementById('modalEnd').value.trim();
+  let name = document.getElementById('modalName').value.trim();
+  let phone = document.getElementById('modalPhone').value.trim();
+  let car = document.getElementById('modalCar').value.trim();
+  let mins1 = parseTime(s), mins2 = parseTime(e2);
+  if (!name || !phone || !car) return alert("All fields required.");
+  if (mins2 <= mins1) return alert("End time must be after start time.");
+  let res = await fetch('http://localhost:3000/api/bookings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      userId: user._id, spotId: bookingSpot._id, start: s, end: e2,
+      userName: name, phone: phone, carNumber: car
+    })
+  });
+  let data = await res.json();
+  if (!res.ok) return alert(data.error || "Booking failed!");
+  alert(`Booked! Amount: ₹${data.totalPrice} (${data.hours}hr${data.hours > 1 ? "s" : ""}).`);
+  document.getElementById('bookingModal').style.display = 'none';
+  loadSpots(); loadMyBookings();
+};
+
+async function loadMyBookings() {
+  let res = await fetch('http://localhost:3000/api/bookings?userId=' + user._id);
+  let data = await res.json();
+  document.getElementById('myBookings').innerHTML = data.length ? data.map(b =>
+    (!b.spotId || !b.userName || !b.carNumber) ? '' : `
+    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap" style="word-break:break-all;">
+      <span>
+        <b>Spot:</b> ${nice(b.spotId?.label)} (${nice(b.spotId?.details)})<br>
+        <b>Name:</b> ${nice(b.userName)} | <b>Phone:</b> ${nice(b.phone)} | <b>Car:</b> ${nice(b.carNumber)}
+        <br>
+        <b>From:</b> ${nice(b.start)} <b>To:</b> ${nice(b.end)} |
+        <b>Hours:</b> ${nice(b.hours,1)} |
+        <b>Rate:</b> ₹${nice(b.spotId?.pricePerHour,0)}/hr |
+        <b>Total:</b> ₹${nice(b.totalPrice,0)}
+      </span>
+      <button class="btn btn-outline-dark btn-sm ms-3" onclick="cancelBk('${b._id}')">Cancel</button>
+    </li>`
+  ).join('') : '<li class="list-group-item">No bookings yet.</li>';
+}
+async function cancelBk(id) {
+  await fetch('http://localhost:3000/api/bookings/' + id, { method: 'DELETE' });
+  loadSpots(); loadMyBookings();
+}
+window.cancelBk = cancelBk;
+
+// --- ADMIN PANEL ---
+document.getElementById('spotForm').onsubmit = async e => {
+  e.preventDefault();
+  let id = document.getElementById('spotId').value;
+  let label = document.getElementById('spotLabel').value;
+  let details = document.getElementById('spotDetails').value;
+  let available = document.getElementById('spotAvailable').value == "true";
+  let pricePerHour = parseInt(document.getElementById('spotPrice').value, 10);
+  if (!label || !details || !(pricePerHour >= 1)) return alert("All fields must be filled. Price must be >= 1.");
+  let body = JSON.stringify({ label, details, available, pricePerHour });
+  let method = id ? 'PUT' : 'POST';
+  let url = 'http://localhost:3000/api/spots' + (id ? '/' + id : '');
+  let res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body });
+  if (res.ok) {
+    document.getElementById('spotForm').reset();
+    document.getElementById('spotAddBtn').innerText = "Add";
+    document.getElementById('spotId').value = '';
+    loadAdminSpots(); loadSpots();
+  }
+};
+
+async function loadAdminSpots() {
+  let res = await fetch('http://localhost:3000/api/spots');
+  let data = await res.json();
+  document.getElementById('adminSpotList').innerHTML = data.map(s => `
+    <div class="col-md-3 mb-3">
+      <div class="card h-100">
+        <div class="card-header">${nice(s.label)}</div>
+        <div class="card-body">
+          ${nice(s.details)}<br>
+          <span>Rate: <b>₹${nice(s.pricePerHour, 0)}</b> per hour</span>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-end">
+          <span class="badge ${s.available ? 'bg-success' : 'bg-secondary'}">
+            ${s.available ? 'Available' : 'Occupied'}
+          </span>
+          <span>
+            <button class="btn btn-main btn-sm" onclick="editSpot('${s._id}','${encodeURIComponent(s.label)}','${encodeURIComponent(s.details)}',${s.available},${s.pricePerHour})">Edit</button>
+            <button class="btn btn-outline-dark btn-sm" onclick="delSpot('${s._id}')">Delete</button>
+          </span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+window.editSpot = (id, label, details, available, pph) => {
+  document.getElementById('spotId').value = id;
+  document.getElementById('spotLabel').value = decodeURIComponent(label);
+  document.getElementById('spotDetails').value = decodeURIComponent(details);
+  document.getElementById('spotAvailable').value = available ? "true" : "false";
+  document.getElementById('spotPrice').value = pph || '';
+  document.getElementById('spotAddBtn').innerText = "Update";
+}
+window.delSpot = async id => {
+  if (confirm("Delete spot?")) {
+    await fetch('http://localhost:3000/api/spots/' + id, { method: 'DELETE' });
+    loadAdminSpots(); loadSpots();
+  }
+};
+async function loadAllBookings() {
+  let res = await fetch('http://localhost:3000/api/bookings');
+  let data = await res.json();
+  document.getElementById('allBookings').innerHTML = data.length ? data.map(b =>
+    (!b.spotId || !b.userId || !b.userName || !b.carNumber) ? '' : `
+    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap" style="word-break:break-all;">
+      <span>
+        <b>Login:</b> ${nice(b.userId?.username)}
+        <br>
+        <b>Name:</b> ${nice(b.userName)} | <b>Phone:</b> ${nice(b.phone)} | <b>Car:</b> ${nice(b.carNumber)}
+        <br>
+        <b>Spot:</b> ${nice(b.spotId?.label)} (${nice(b.spotId?.details)})<br>
+        <b>From:</b> ${nice(b.start)} <b>To:</b> ${nice(b.end)} |
+        <b>Hours:</b> ${nice(b.hours,1)} |
+        <b>Rate:</b> ₹${nice(b.spotId?.pricePerHour,0)}/hr |
+        <b>Total:</b> ₹${nice(b.totalPrice,0)}
+      </span>
+      <button class="btn btn-outline-dark btn-sm" onclick="cancelBk('${b._id}')">Cancel</button>
+    </li>`
+  ).join('') : '<li class="list-group-item">No bookings found.</li>';
+}
+
+if (user && user.isAdmin) { loadAdminSpots(); loadAllBookings(); }
+</script>
+</body>
+</html>
